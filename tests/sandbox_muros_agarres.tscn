@@ -1,0 +1,72 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/shared/solid_block.tscn" id="1_block"]
+[ext_resource type="PackedScene" path="res://levels/shared/grapple_point.tscn" id="2_point"]
+[ext_resource type="PackedScene" path="res://entities/player/lizy.tscn" id="3_lizy"]
+[ext_resource type="Script" path="res://ui/debug/state_debug_label.gd" id="4_debug"]
+
+[node name="SandboxMurosAgarres" type="Node2D"]
+
+[node name="Nivel" type="Node2D" parent="."]
+
+[node name="Bloques" type="Node2D" parent="Nivel"]
+
+[node name="Suelo" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(-600, 300)
+size = Vector2(2300, 64)
+
+[node name="MuroGigante" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(600, -900)
+size = Vector2(160, 1200)
+color = Color(0.3, 0.28, 0.36, 1)
+
+[node name="RepisaArriba" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(380, -720)
+size = Vector2(180, 24)
+
+[node name="MuroDerecha" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(1500, 0)
+size = Vector2(64, 300)
+
+[node name="Agarres" type="Node2D" parent="Nivel"]
+
+[node name="Peldano1" parent="Nivel/Agarres" instance=ExtResource("2_point")]
+position = Vector2(600, 200)
+
+[node name="Fierro2" parent="Nivel/Agarres" instance=ExtResource("2_point")]
+position = Vector2(600, -40)
+kind = 1
+
+[node name="Orificio3" parent="Nivel/Agarres" instance=ExtResource("2_point")]
+position = Vector2(600, -280)
+kind = 2
+
+[node name="Peldano4" parent="Nivel/Agarres" instance=ExtResource("2_point")]
+position = Vector2(600, -520)
+
+[node name="Fierro5" parent="Nivel/Agarres" instance=ExtResource("2_point")]
+position = Vector2(600, -760)
+kind = 1
+
+[node name="Lizy" parent="." instance=ExtResource("3_lizy")]
+position = Vector2(0, 280)
+
+[node name="DebugUI" type="CanvasLayer" parent="."]
+
+[node name="Estado" type="Label" parent="DebugUI" node_paths=PackedStringArray("lizy")]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 260.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 10
+script = ExtResource("4_debug")
+lizy = NodePath("../../Lizy")
+
+[node name="Controles" type="Label" parent="DebugUI"]
+offset_left = 8.0
+offset_top = 300.0
+offset_right = 632.0
+offset_bottom = 352.0
+theme_override_font_sizes/font_size = 10
+text = "A/D mover · Shift correr · Espacio saltar
+J o clic: gancho al agarre verde · W/S subir/bajar cuerda · Espacio soltarse"

@@ -1,0 +1,6 @@
+# Caché de Godot 4 (se regenera sola, no se sube)
+.godot/
+*.tmp
+# Exportaciones
+export/
+builds/

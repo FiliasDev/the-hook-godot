@@ -1,0 +1,5 @@
+# Mismos finales de línea en Windows y Linux (evita conflictos falsos)
+* text=auto eol=lf
+*.png binary
+*.wav binary
+*.ogg binary
