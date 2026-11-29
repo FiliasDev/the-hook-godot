@@ -30,11 +30,14 @@ var ground_mode: GroundMode = GroundMode.IDLE
 var input_x: float = 0.0
 var input_y: float = 0.0
 
+var _fall_start_y: float = 0.0
+
 
 func _ready() -> void:
 	assert(stats != null, "Lizy: asigna un MovementStats (.tres) en el Inspector.")
 	assert(hook != null, "Lizy: asigna el gancho en el Inspector.")
 	assert(state_machine != null, "Lizy: asigna la StateMachine en el Inspector.")
+	reset_fall()
 	state_machine.state_changed.connect(state_changed.emit)
 	state_machine.start()
 
@@ -57,12 +60,26 @@ func apply_horizontal(delta: float, on_floor: bool) -> void:
 
 
 func apply_gravity(delta: float) -> void:
-	velocity.y = minf(velocity.y + stats.gravity * delta, stats.max_fall_speed)
+	velocity.y = FallMotor.step(velocity.y, fall_distance(), stats, delta)
 
 
-## move_and_slide() con lo que haga falta alrededor.
+## Píxeles que lleva cayendo desde el punto más alto del salto/caída.
+func fall_distance() -> float:
+	return maxf(0.0, global_position.y - _fall_start_y)
+
+
+## Empieza a medir la caída desde aquí (al engancharse, reaparecer...).
+func reset_fall() -> void:
+	_fall_start_y = global_position.y
+
+
+## move_and_slide() + seguimiento de la caída. Úsalo siempre en vez de move_and_slide().
 func move() -> void:
 	move_and_slide()
+	if is_on_floor():
+		_fall_start_y = global_position.y
+	else:
+		_fall_start_y = minf(_fall_start_y, global_position.y)
 
 
 ## Intenta lanzar el gancho al objetivo apuntado. Cambia de estado si engancha.
@@ -70,6 +87,7 @@ func try_fire_hook() -> bool:
 	if not hook.try_attach():
 		return false
 	velocity = Vector2.ZERO
+	reset_fall()
 	state_machine.transition_to(&"RopeHang")
 	return true
 
