@@ -39,9 +39,10 @@ func is_attached() -> bool:
 
 
 ## Actualiza la mira. aim_dir en coordenadas globales.
-func update_aim(aim_dir: Vector2) -> void:
+## cursor: posición del mouse en el mundo (Vector2.INF = sin mouse).
+func update_aim(aim_dir: Vector2, cursor: Vector2 = Vector2.INF) -> void:
 	var exclude: CornerAnchor = rope.anchor if rope.is_attached() else null
-	var target: HookTarget = aim.find_target(global_position, aim_dir, exclude, _body_rid())
+	var target: HookTarget = aim.find_target(global_position, aim_dir, exclude, _body_rid(), cursor)
 	var changed: bool = not _same_target(target, aim.preview)
 	aim.set_preview(target)
 	if changed:
