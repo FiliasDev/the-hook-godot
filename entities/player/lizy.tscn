@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/player/lizy.gd" id="1_lizy"]
 [ext_resource type="Resource" path="res://resources/player/lizy_movement.tres" id="2_stats"]
@@ -9,11 +9,15 @@
 [ext_resource type="Script" path="res://entities/player/states/air_state.gd" id="6_air"]
 [ext_resource type="Script" path="res://entities/player/states/rope_hang_state.gd" id="7_rope"]
 
+[ext_resource type="Script" path="res://core/components/health_component.gd" id="8_health"]
+[ext_resource type="Script" path="res://core/components/fall_damage.gd" id="9_falldmg"]
+[ext_resource type="Resource" path="res://resources/player/lizy_fall_damage.tres" id="10_falldmg_stats"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 10.0
 height = 36.0
 
-[node name="Lizy" type="CharacterBody2D" node_paths=PackedStringArray("hook", "state_machine", "visual")]
+[node name="Lizy" type="CharacterBody2D" node_paths=PackedStringArray("hook", "state_machine", "health", "visual")]
 collision_layer = 2
 collision_mask = 1
 floor_snap_length = 4.0
@@ -21,6 +25,7 @@ script = ExtResource("1_lizy")
 stats = ExtResource("2_stats")
 hook = NodePath("WallClimbHook")
 state_machine = NodePath("StateMachine")
+health = NodePath("Health")
 visual = NodePath("Visual")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -61,3 +66,12 @@ script = ExtResource("6_air")
 
 [node name="RopeHang" type="Node" parent="StateMachine"]
 script = ExtResource("7_rope")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("8_health")
+
+[node name="FallDamage" type="Node" parent="." node_paths=PackedStringArray("health", "body")]
+script = ExtResource("9_falldmg")
+stats = ExtResource("10_falldmg_stats")
+health = NodePath("../Health")
+body = NodePath("..")

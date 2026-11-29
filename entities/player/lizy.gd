@@ -5,12 +5,16 @@ extends CharacterBody2D
 
 signal state_changed(previous: StringName, current: StringName)
 signal facing_changed(direction: int)
+## Al tocar suelo tras estar en el aire. Lo escucha FallDamage.
+signal landed(fall_distance: float, impact_speed: float)
 
 enum GroundMode { IDLE, WALK, RUN }
 
 @export var stats: MovementStats
 @export var hook: WallClimbHook
 @export var state_machine: StateMachine
+## Opcional aquí: Lizy no la usa, la exporta para que otros (HUD, debug) la encuentren.
+@export var health: HealthComponent
 ## Nodo que se voltea al mirar a la izquierda (sprites, etc.).
 @export var visual: Node2D
 
@@ -52,6 +56,15 @@ func current_state() -> StringName:
 	return state_machine.current_name()
 
 
+## Reaparece quieta en `at` (lo usa Respawner).
+func respawn(at: Vector2) -> void:
+	hook.detach()
+	global_position = at
+	velocity = Vector2.ZERO
+	reset_fall()
+	state_machine.transition_to(&"Air")
+
+
 # --- Utilidades que usan los estados --------------------------------------
 
 func apply_horizontal(delta: float, on_floor: bool) -> void:
@@ -75,8 +88,12 @@ func reset_fall() -> void:
 
 ## move_and_slide() + seguimiento de la caída. Úsalo siempre en vez de move_and_slide().
 func move() -> void:
+	var impact_speed: float = velocity.y
+	var was_on_floor: bool = is_on_floor()
 	move_and_slide()
 	if is_on_floor():
+		if not was_on_floor:
+			landed.emit(fall_distance(), impact_speed)
 		_fall_start_y = global_position.y
 	else:
 		_fall_start_y = minf(_fall_start_y, global_position.y)
