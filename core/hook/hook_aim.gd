@@ -5,8 +5,10 @@ extends Node2D
 ## Dibuja la mira (top_level: coordenadas globales).
 
 @export var hook_range: float = 340.0
-## Ayuda para ganchos de esquina: grados a cada lado de la mira.
+## Ayuda para ganchos de esquina con teclado/mando: grados a cada lado de la mira.
 @export_range(0.0, 90.0, 1.0) var corner_assist_degrees: float = 35.0
+## Con mouse: el gancho de esquina se elige si el cursor está a esta distancia (px).
+@export var cursor_corner_radius: float = 32.0
 ## Paredes más cerca que esto no cuentan (evita engancharse "pegada").
 @export var min_surface_distance: float = 28.0
 ## Capas que el rayo puede tocar (por defecto "mundo").
@@ -24,12 +26,13 @@ func _ready() -> void:
 
 
 ## exclude_anchor: el agarre del que ya cuelga. exclude_rid: el cuerpo de Lizy.
+## cursor: posición del mouse en el mundo, o Vector2.INF si se apunta con teclado/mando.
 func find_target(origin: Vector2, aim_dir: Vector2, exclude_anchor: CornerAnchor,
-		exclude_rid: RID) -> HookTarget:
+		exclude_rid: RID, cursor: Vector2 = Vector2.INF) -> HookTarget:
 	_metal_hit = false
 	if aim_dir == Vector2.ZERO:
 		return null
-	var point: CornerAnchor = _find_corner(origin, aim_dir, exclude_anchor, exclude_rid)
+	var point: CornerAnchor = _find_corner(origin, aim_dir, exclude_anchor, exclude_rid, cursor)
 	if point:
 		return HookTarget.corner(point)
 	return _find_surface(origin, aim_dir, exclude_rid)
@@ -44,7 +47,9 @@ func set_preview(target: HookTarget) -> void:
 	queue_redraw()
 
 
-func _find_corner(origin: Vector2, aim_dir: Vector2, exclude: CornerAnchor, exclude_rid: RID) -> CornerAnchor:
+func _find_corner(origin: Vector2, aim_dir: Vector2, exclude: CornerAnchor, exclude_rid: RID,
+		cursor: Vector2) -> CornerAnchor:
+	var use_cursor: bool = cursor.is_finite()
 	var best: CornerAnchor = null
 	var best_score: float = INF
 	for node: Node in get_tree().get_nodes_in_group(CornerAnchor.GROUP):
@@ -56,13 +61,16 @@ func _find_corner(origin: Vector2, aim_dir: Vector2, exclude: CornerAnchor, excl
 		if dist < 1.0 or dist > hook_range:
 			continue
 		var angle: float = rad_to_deg(absf(aim_dir.angle_to(to_point)))
-		if angle > corner_assist_degrees:
+		var cursor_dist: float = cursor.distance_to(p.anchor_position()) if use_cursor else 0.0
+		if use_cursor and cursor_dist > cursor_corner_radius:
+			continue
+		if not use_cursor and angle > corner_assist_degrees:
 			continue
 		var hit: Dictionary = _ray(origin, p.anchor_position(), exclude_rid)
 		# El agarre está pegado al muro: chocar justo a su lado cuenta como visible.
 		if not hit.is_empty() and (hit.position as Vector2).distance_to(p.anchor_position()) > 12.0:
 			continue
-		var score: float = dist + angle * 4.0
+		var score: float = cursor_dist if use_cursor else dist + angle * 4.0
 		if score < best_score:
 			best_score = score
 			best = p

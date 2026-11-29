@@ -6,6 +6,10 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	lizy.update_ground_mode()
 
 
+func exit() -> void:
+	lizy.set_corner_prompt(null)
+
+
 func physics_update(delta: float) -> void:
 	lizy.update_facing()
 	if Input.is_action_just_pressed(&"jump"):
@@ -14,8 +18,15 @@ func physics_update(delta: float) -> void:
 	lizy.apply_gravity(delta)
 
 	lizy.update_hook_aim()
-	if Input.is_action_just_pressed(&"hook") and lizy.try_fire_hook():
-		return
+	# Flecha de esquina: solo en el suelo y si la mira apunta a un gancho de esquina.
+	var preview: HookTarget = lizy.hook.aim.preview
+	lizy.set_corner_prompt(preview.anchor if preview and preview.kind == HookTarget.Kind.CORNER else null)
+	if Input.is_action_just_pressed(&"hook"):
+		if lizy.corner_prompt_anchor():
+			if lizy.start_corner_action():
+				return
+		elif lizy.try_fire_hook():
+			return
 
 	lizy.move()
 	if not lizy.is_on_floor():
