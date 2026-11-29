@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_fds")
-safe_impact_speed = 850.0
+safe_impact_speed = 900.0
 speed_per_damage = 150.0
 max_damage = 0
 min_fall_distance = 120.0

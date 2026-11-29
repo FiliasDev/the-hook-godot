@@ -1,11 +1,11 @@
 class_name FallDamageStats
 extends Resource
 ## Cuánto duele aterrizar. Se mide por velocidad de impacto (px/s).
-## Referencia con lizy_movement.tres: 250 px de caída ≈ 750 px/s,
+## Referencia con lizy_movement.tres: 250 px de caída ≈ 755 px/s, 300 px ≈ 850,
 ## 400 px ≈ 1035, 600 px ≈ 1315, 900 px ≈ 1650.
 
 ## Por debajo de esta velocidad no hay daño.
-@export var safe_impact_speed: float = 850.0
+@export var safe_impact_speed: float = 900.0
 ## Puntos de daño por cada `speed_per_damage` px/s por encima de lo seguro.
 @export var speed_per_damage: float = 150.0
 ## Daño máximo por una sola caída (0 = sin límite).

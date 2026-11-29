@@ -3,7 +3,7 @@ extends PlayerState
 ## el gancho otra vez; si no, cae. (Quedarse pegada: Zapatillas de agarre, más adelante.)
 
 ## Segundos que aguanta aferrada.
-@export var cling_time: float = 0.3
+@export var cling_time: float = 0.45
 ## Salto desde la pared (negativo = arriba).
 @export var wall_jump_velocity: float = -420.0
 ## Empuje horizontal al saltar, alejándose de la pared.
@@ -11,11 +11,13 @@ extends PlayerState
 
 var _normal: Vector2 = Vector2.ZERO
 var _time_left: float = 0.0
+var _hook_buffered: bool = false
 
 
 func enter(_previous: StringName, data: Dictionary) -> void:
 	_normal = data.get("normal", Vector2.ZERO)
 	_time_left = cling_time
+	_hook_buffered = data.get("hook_buffered", false)
 	lizy.velocity = Vector2.ZERO
 	lizy.reset_fall()
 
@@ -25,7 +27,9 @@ func physics_update(delta: float) -> void:
 	_time_left -= delta
 
 	lizy.update_hook_aim()
-	if Input.is_action_just_pressed(&"hook") and lizy.try_fire_hook():
+	var wants_hook: bool = _hook_buffered or Input.is_action_just_pressed(&"hook")
+	_hook_buffered = false
+	if wants_hook and lizy.try_fire_hook():
 		return
 
 	if Input.is_action_just_pressed(&"jump"):

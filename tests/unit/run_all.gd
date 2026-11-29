@@ -5,6 +5,7 @@ extends SceneTree
 const TESTS: Array[String] = [
 	"res://tests/unit/test_horizontal_motor.gd",
 	"res://tests/unit/test_fall_motor.gd",
+	"res://tests/unit/test_health_and_fall_damage.gd",
 ]
 
 

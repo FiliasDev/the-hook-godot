@@ -1,0 +1,96 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/shared/solid_block.tscn" id="1_block"]
+[ext_resource type="PackedScene" path="res://entities/player/lizy.tscn" id="2_lizy"]
+[ext_resource type="Script" path="res://core/components/respawner.gd" id="3_respawn"]
+[ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="4_overlay"]
+
+[node name="SandboxCaida" type="Node2D"]
+
+[node name="Nivel" type="Node2D" parent="."]
+
+[node name="Bloques" type="Node2D" parent="Nivel"]
+
+[node name="Suelo" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(-900, 300)
+size = Vector2(2200, 64)
+
+[node name="Torre900" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(-200, -600)
+size = Vector2(140, 900)
+
+[node name="Torre600" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(-60, -300)
+size = Vector2(140, 600)
+color = Color(0.33, 0.36, 0.42, 1)
+
+[node name="Torre400" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(80, -100)
+size = Vector2(140, 400)
+
+[node name="Torre250" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(220, 50)
+size = Vector2(140, 250)
+color = Color(0.33, 0.36, 0.42, 1)
+
+[node name="Torre100" parent="Nivel/Bloques" instance=ExtResource("1_block")]
+position = Vector2(360, 200)
+size = Vector2(140, 100)
+
+[node name="Alturas" type="Node2D" parent="Nivel"]
+
+[node name="T900" type="Label" parent="Nivel/Alturas"]
+offset_left = -190.0
+offset_top = -580.0
+offset_right = -70.0
+offset_bottom = -560.0
+text = "900 px"
+
+[node name="T600" type="Label" parent="Nivel/Alturas"]
+offset_left = -50.0
+offset_top = -280.0
+offset_right = 70.0
+offset_bottom = -260.0
+text = "600 px"
+
+[node name="T400" type="Label" parent="Nivel/Alturas"]
+offset_left = 90.0
+offset_top = -80.0
+offset_right = 210.0
+offset_bottom = -60.0
+text = "400 px"
+
+[node name="T250" type="Label" parent="Nivel/Alturas"]
+offset_left = 230.0
+offset_top = 70.0
+offset_right = 350.0
+offset_bottom = 90.0
+text = "250 px"
+
+[node name="T100" type="Label" parent="Nivel/Alturas"]
+offset_left = 370.0
+offset_top = 220.0
+offset_right = 490.0
+offset_bottom = 240.0
+text = "100 px"
+
+[node name="Lizy" parent="." instance=ExtResource("2_lizy")]
+position = Vector2(-130, -620)
+
+[node name="Respawner" type="Node" parent="." node_paths=PackedStringArray("health", "body")]
+script = ExtResource("3_respawn")
+health = NodePath("../Lizy/Health")
+body = NodePath("../Lizy")
+
+[node name="DebugOverlay" parent="." node_paths=PackedStringArray("lizy") instance=ExtResource("4_overlay")]
+lizy = NodePath("../Lizy")
+
+[node name="Ayuda" type="Label" parent="DebugOverlay"]
+offset_left = 330.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 10
+text = "Lizy empieza arriba de la torre de 900 px.
+Derecha: baja escalón por escalón (sin daño).
+Izquierda: salta al vacío (900 px, duele mucho)."
