@@ -7,8 +7,15 @@ signal state_changed(previous: StringName, current: StringName)
 signal facing_changed(direction: int)
 ## Al tocar suelo tras estar en el aire. Lo escucha FallDamage.
 signal landed(fall_distance: float, impact_speed: float)
+## En el suelo, el mouse apunta a un gancho de esquina: se puede subir o hacer rapel.
+## anchor = null y action = NONE cuando deja de estar disponible. Lo escucha CornerArrow.
+signal corner_prompt_changed(anchor: CornerAnchor, action: CornerAction)
 
 enum GroundMode { IDLE, WALK, RUN }
+## Qué hace la flecha de esquina: SUBIR (esquina arriba) o RAPEL (esquina a los pies).
+enum CornerAction { NONE, CLIMB, RAPPEL }
+## MOUSE: el gancho va hacia el cursor. TECLADO: 8 direcciones (para mando, más adelante).
+enum AimMode { MOUSE, TECLADO }
 
 @export var stats: MovementStats
 @export var hook: HookController
@@ -17,6 +24,7 @@ enum GroundMode { IDLE, WALK, RUN }
 @export var health: HealthComponent
 ## Nodo que se voltea al mirar a la izquierda (sprites, etc.).
 @export var visual: Node2D
+@export var aim_mode: AimMode = AimMode.MOUSE
 
 var facing: int = 1
 var ground_mode: GroundMode = GroundMode.IDLE
@@ -24,7 +32,12 @@ var ground_mode: GroundMode = GroundMode.IDLE
 var input_x: float = 0.0
 var input_y: float = 0.0
 
+## Solo para pruebas automáticas: si es finito, se usa en vez del mouse.
+var cursor_override: Vector2 = Vector2.INF
+
 var _fall_start_y: float = 0.0
+var _corner_prompt_anchor: CornerAnchor = null
+var _corner_prompt_action: CornerAction = CornerAction.NONE
 
 
 func _ready() -> void:
@@ -104,9 +117,67 @@ func try_fire_hook() -> bool:
 	return true
 
 
-## aim_y: usa input_y normalmente; los estados pueden forzar "arriba".
+## Con mouse apunta al cursor. Con teclado, aim_y usa input_y (los estados pueden forzar "arriba").
 func update_hook_aim(aim_y: float = input_y) -> void:
-	hook.update_aim(aim_direction(input_x, aim_y))
+	if aim_mode == AimMode.MOUSE:
+		var cursor: Vector2 = cursor_world_position()
+		hook.update_aim((cursor - hook.global_position).normalized(), cursor)
+	else:
+		hook.update_aim(aim_direction(input_x, aim_y))
+
+
+## Posición del mouse en el mundo (respeta la cámara).
+func cursor_world_position() -> Vector2:
+	return cursor_override if cursor_override.is_finite() else get_global_mouse_position()
+
+
+# --- Flecha de esquina (solo en el suelo) -------------------------------
+
+## Qué acción ofrecería este gancho de esquina estando en el suelo.
+func corner_action_for(anchor: CornerAnchor) -> CornerAction:
+	if anchor == null:
+		return CornerAction.NONE
+	# Esquina a la altura de los pies o más abajo = estoy arriba del muro: rapel.
+	return CornerAction.RAPPEL if anchor.anchor_position().y >= global_position.y else CornerAction.CLIMB
+
+
+## La llama Ground cada frame con lo que haya en la mira (null = nada).
+func set_corner_prompt(anchor: CornerAnchor) -> void:
+	var action: CornerAction = corner_action_for(anchor)
+	if anchor == _corner_prompt_anchor and action == _corner_prompt_action:
+		return
+	_corner_prompt_anchor = anchor
+	_corner_prompt_action = action
+	corner_prompt_changed.emit(anchor, action)
+
+
+func corner_prompt_anchor() -> CornerAnchor:
+	return _corner_prompt_anchor
+
+
+## Activa la flecha: sube sola por la cuerda o baja en rapel. Devuelve true si empezó.
+func start_corner_action() -> bool:
+	var anchor: CornerAnchor = _corner_prompt_anchor
+	var action: CornerAction = _corner_prompt_action
+	if anchor == null:
+		return false
+	if action == CornerAction.RAPPEL:
+		# Colgarse justo bajo la esquina, del lado de la pared (si cabe).
+		var hang_origin: Vector2 = anchor.anchor_position() + Vector2(anchor.hang_offset_x, hook.rope.min_rope_length)
+		var body_target: Vector2 = hang_origin - hook.position
+		if test_move(Transform2D(0.0, body_target), Vector2(0.0, 1.0)):
+			return false
+		if hook.fire() == null:
+			return false
+		global_position = body_target
+		hook.rope.sync_to(hook.global_position)
+	elif hook.fire() == null:
+		return false
+	velocity = Vector2.ZERO
+	reset_fall()
+	set_corner_prompt(null)
+	state_machine.transition_to(&"RopeHang", {"auto": 1.0 if action == CornerAction.RAPPEL else -1.0})
+	return true
 
 
 ## Mira del gancho (8 direcciones, siempre hacia arriba o al frente):
