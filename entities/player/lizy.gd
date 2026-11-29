@@ -11,22 +11,12 @@ signal landed(fall_distance: float, impact_speed: float)
 enum GroundMode { IDLE, WALK, RUN }
 
 @export var stats: MovementStats
-@export var hook: WallClimbHook
+@export var hook: HookController
 @export var state_machine: StateMachine
 ## Opcional aquí: Lizy no la usa, la exporta para que otros (HUD, debug) la encuentren.
 @export var health: HealthComponent
 ## Nodo que se voltea al mirar a la izquierda (sprites, etc.).
 @export var visual: Node2D
-
-@export_group("Soltar la cuerda")
-## Impulso vertical al saltar desde la cuerda (negativo = arriba).
-@export var release_jump_velocity: float = -380.0
-## Impulso horizontal al saltar desde la cuerda con una dirección pulsada.
-@export var release_push_x: float = 180.0
-
-@export_group("Colgando")
-## Límite de velocidad al seguir la cuerda (evita teletransportes).
-@export var hang_follow_max_speed: float = 900.0
 
 var facing: int = 1
 var ground_mode: GroundMode = GroundMode.IDLE
@@ -99,33 +89,42 @@ func move() -> void:
 		_fall_start_y = minf(_fall_start_y, global_position.y)
 
 
-## Intenta lanzar el gancho al objetivo apuntado. Cambia de estado si engancha.
+## Lanza el gancho a lo que haya en la mira y cambia de estado según el tipo:
+## gancho de esquina -> RopeHang (cuerda controlada); pared -> Zip (impulso).
 func try_fire_hook() -> bool:
-	if not hook.try_attach():
+	var target: HookTarget = hook.fire()
+	if target == null:
 		return false
-	velocity = Vector2.ZERO
 	reset_fall()
-	state_machine.transition_to(&"RopeHang")
+	if target.kind == HookTarget.Kind.CORNER:
+		velocity = Vector2.ZERO
+		state_machine.transition_to(&"RopeHang")
+	else:
+		state_machine.transition_to(&"Zip", {"target": target})
 	return true
 
 
-func update_hook_aim() -> void:
-	hook.update_target(aim_direction(input_y))
+## aim_y: usa input_y normalmente; los estados pueden forzar "arriba".
+func update_hook_aim(aim_y: float = input_y) -> void:
+	hook.update_aim(aim_direction(input_x, aim_y))
 
 
-## Arriba-adelante por defecto; arriba puro si solo se pulsa arriba.
-func aim_direction(aim_y: float) -> Vector2:
-	var x: float = input_x
-	if is_zero_approx(input_x):
-		x = 0.0 if aim_y < -0.5 else facing * 0.6
-	return Vector2(x, -1.0).normalized()
+## Mira del gancho (8 direcciones, siempre hacia arriba o al frente):
+## nada = diagonal adelante · solo lado = casi horizontal · arriba+lado = diagonal · solo arriba = vertical.
+func aim_direction(aim_x: float, aim_y: float) -> Vector2:
+	var up: bool = aim_y < -0.5
+	if is_zero_approx(aim_x):
+		return Vector2(0.0, -1.0) if up else Vector2(facing * 0.7, -1.0).normalized()
+	return Vector2(signf(aim_x), -1.0 if up else -0.35).normalized()
 
 
 func update_facing() -> void:
-	if is_zero_approx(input_x):
-		return
-	var new_facing: int = 1 if input_x > 0.0 else -1
-	if new_facing != facing:
+	if not is_zero_approx(input_x):
+		set_facing(1 if input_x > 0.0 else -1)
+
+
+func set_facing(new_facing: int) -> void:
+	if new_facing != 0 and new_facing != facing:
 		facing = new_facing
 		if visual:
 			visual.scale.x = float(facing)

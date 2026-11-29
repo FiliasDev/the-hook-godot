@@ -12,8 +12,11 @@ extends StaticBody2D
 	set(value):
 		color = value
 		queue_redraw()
-## Futuro: el gancho no se incrusta en metal (doc de diseño).
-@export var is_metal: bool = false
+## El gancho NO se clava en metal (se ve con rayas).
+@export var is_metal: bool = false:
+	set(value):
+		is_metal = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -31,3 +34,13 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), color)
 	draw_rect(Rect2(Vector2.ZERO, size), color.lightened(0.25), false, 1.0)
+	if is_metal:
+		# Rayas diagonales = metal.
+		var stripe: Color = Color(0.8, 0.85, 0.9, 0.35)
+		var step: float = 12.0
+		var x: float = -size.y
+		while x < size.x:
+			var a: Vector2 = Vector2(maxf(x, 0.0), maxf(-x, 0.0))
+			var b: Vector2 = Vector2(minf(x + size.y, size.x), minf(size.x - x, size.y))
+			draw_line(a, b, stripe, 1.0)
+			x += step
