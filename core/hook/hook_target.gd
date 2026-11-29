@@ -10,10 +10,10 @@ var position: Vector2 = Vector2.ZERO
 ## Normal de la superficie (hacia fuera de la pared).
 var normal: Vector2 = Vector2.ZERO
 ## Solo en CORNER.
-var anchor: GrapplePoint = null
+var anchor: CornerAnchor = null
 
 
-static func corner(point: GrapplePoint) -> HookTarget:
+static func corner(point: CornerAnchor) -> HookTarget:
 	var t: HookTarget = HookTarget.new()
 	t.kind = Kind.CORNER
 	t.anchor = point

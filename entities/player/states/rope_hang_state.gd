@@ -1,5 +1,6 @@
 extends PlayerState
 ## Colgando de un gancho de esquina: W/S sube y baja, Espacio se suelta.
+## Arriba del todo, mantener W trepa al borde del muro.
 
 ## Impulso vertical al saltar desde la cuerda (negativo = arriba).
 @export var release_jump_velocity: float = -380.0
@@ -7,6 +8,14 @@ extends PlayerState
 @export var release_push_x: float = 180.0
 ## Límite de velocidad al seguir la cuerda (evita teletransportes).
 @export var hang_follow_max_speed: float = 900.0
+## Segundos manteniendo arriba (con la cuerda al mínimo) para trepar al borde.
+@export var mantle_hold_time: float = 0.12
+
+var _mantle_hold: float = 0.0
+
+
+func enter(_previous: StringName, _data: Dictionary) -> void:
+	_mantle_hold = 0.0
 
 
 func physics_update(delta: float) -> void:
@@ -24,6 +33,9 @@ func physics_update(delta: float) -> void:
 		transition_to(&"Air")
 		return
 
+	if _try_mantle(delta):
+		return
+
 	# Desde la cuerda se apunta hacia arriba por defecto (siguiente gancho o pared).
 	lizy.update_hook_aim(minf(lizy.input_y, -0.5))
 	if Input.is_action_just_pressed(&"hook") and lizy.try_fire_hook():
@@ -33,6 +45,26 @@ func physics_update(delta: float) -> void:
 	lizy.velocity = (to_target / delta).limit_length(hang_follow_max_speed)
 	lizy.move()
 	hook.rope.sync_to(hook.global_position)
+
+
+## Trepa al borde si está arriba del todo y se mantiene arriba (y cabe).
+func _try_mantle(delta: float) -> bool:
+	var rope: HookRopeClimb = lizy.hook.rope
+	if not (rope.is_at_top() and lizy.input_y < -0.5):
+		_mantle_hold = 0.0
+		return false
+	_mantle_hold += delta
+	if _mantle_hold < mantle_hold_time:
+		return false
+	var target: Vector2 = rope.anchor.mantle_position()
+	if lizy.test_move(Transform2D(0.0, target), Vector2(0.0, -1.0)):
+		return false  # No cabe arriba (techo u obstáculo).
+	lizy.hook.detach()
+	lizy.global_position = target
+	lizy.velocity = Vector2.ZERO
+	lizy.reset_fall()
+	transition_to(&"Air")  # Aterriza enseguida en el borde.
+	return true
 
 
 func exit() -> void:

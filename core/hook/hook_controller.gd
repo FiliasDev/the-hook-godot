@@ -40,7 +40,7 @@ func is_attached() -> bool:
 
 ## Actualiza la mira. aim_dir en coordenadas globales.
 func update_aim(aim_dir: Vector2) -> void:
-	var exclude: GrapplePoint = rope.anchor if rope.is_attached() else null
+	var exclude: CornerAnchor = rope.anchor if rope.is_attached() else null
 	var target: HookTarget = aim.find_target(global_position, aim_dir, exclude, _body_rid())
 	var changed: bool = not _same_target(target, aim.preview)
 	aim.set_preview(target)
@@ -84,7 +84,7 @@ func detach() -> void:
 func _release(emit: bool) -> void:
 	if active_target == null:
 		return
-	var point: GrapplePoint = rope.release()
+	var point: CornerAnchor = rope.release()
 	if is_instance_valid(point):
 		point.notify_released(owner as Node2D)
 	active_target = null

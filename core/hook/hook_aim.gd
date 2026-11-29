@@ -24,12 +24,12 @@ func _ready() -> void:
 
 
 ## exclude_anchor: el agarre del que ya cuelga. exclude_rid: el cuerpo de Lizy.
-func find_target(origin: Vector2, aim_dir: Vector2, exclude_anchor: GrapplePoint,
+func find_target(origin: Vector2, aim_dir: Vector2, exclude_anchor: CornerAnchor,
 		exclude_rid: RID) -> HookTarget:
 	_metal_hit = false
 	if aim_dir == Vector2.ZERO:
 		return null
-	var point: GrapplePoint = _find_corner(origin, aim_dir, exclude_anchor, exclude_rid)
+	var point: CornerAnchor = _find_corner(origin, aim_dir, exclude_anchor, exclude_rid)
 	if point:
 		return HookTarget.corner(point)
 	return _find_surface(origin, aim_dir, exclude_rid)
@@ -44,11 +44,11 @@ func set_preview(target: HookTarget) -> void:
 	queue_redraw()
 
 
-func _find_corner(origin: Vector2, aim_dir: Vector2, exclude: GrapplePoint, exclude_rid: RID) -> GrapplePoint:
-	var best: GrapplePoint = null
+func _find_corner(origin: Vector2, aim_dir: Vector2, exclude: CornerAnchor, exclude_rid: RID) -> CornerAnchor:
+	var best: CornerAnchor = null
 	var best_score: float = INF
-	for node: Node in get_tree().get_nodes_in_group(GrapplePoint.GROUP):
-		var p: GrapplePoint = node as GrapplePoint
+	for node: Node in get_tree().get_nodes_in_group(CornerAnchor.GROUP):
+		var p: CornerAnchor = node as CornerAnchor
 		if p == null or not p.enabled or p == exclude:
 			continue
 		var to_point: Vector2 = p.anchor_position() - origin

@@ -10,7 +10,7 @@ signal rope_length_changed(length: float)
 @export var min_rope_length: float = 20.0
 @export var max_rope_length: float = 360.0
 
-var anchor: GrapplePoint = null
+var anchor: CornerAnchor = null
 ## Distancia vertical entre el agarre y el origen del gancho.
 var rope_length: float = 0.0
 
@@ -19,14 +19,14 @@ func is_attached() -> bool:
 	return anchor != null
 
 
-func attach(point: GrapplePoint, origin: Vector2) -> void:
+func attach(point: CornerAnchor, origin: Vector2) -> void:
 	anchor = point
 	rope_length = -1.0
 	_set_rope_length(origin.y - point.anchor_position().y)
 
 
-func release() -> GrapplePoint:
-	var point: GrapplePoint = anchor
+func release() -> CornerAnchor:
+	var point: CornerAnchor = anchor
 	anchor = null
 	return point
 
