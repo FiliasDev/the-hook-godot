@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Pantalla de pruebas: estado, velocidad, cuerda, vida y último aterrizaje de Lizy.
 ## Solo escucha señales: puedes quitarla de una escena sin romper nada.
 
-@export var lizy: Lizy
+@export var lizy: Player
 @export var info_label: Label
 
 var _state_name: StringName = &""
@@ -29,7 +29,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var state_text: String = String(_state_name)
 	if _state_name == &"Ground":
-		state_text += " (%s)" % Lizy.GroundMode.keys()[lizy.ground_mode]
+		state_text += " (%s)" % Player.GroundMode.keys()[lizy.ground_mode]
 	info_label.text = "Estado: %s\nVel X: %4.0f  Vel Y: %4.0f\nCuerda: %3.0f\nVida: %s\nÚltimo aterrizaje: %s" % [
 		state_text, lizy.velocity.x, lizy.velocity.y, _rope, _health_text, _last_landing]
 

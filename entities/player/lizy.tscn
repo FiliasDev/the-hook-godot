@@ -1,6 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=29 format=3]
 
-[ext_resource type="Script" path="res://entities/player/lizy.gd" id="1_lizy"]
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1_lizy"]
 [ext_resource type="Resource" path="res://resources/player/lizy_movement.tres" id="2_stats"]
 [ext_resource type="Script" path="res://core/hook/hook_controller.gd" id="3_hook"]
 [ext_resource type="Script" path="res://core/state_machine/state_machine.gd" id="4_sm"]
@@ -15,14 +15,28 @@
 [ext_resource type="Script" path="res://core/hook/hook_zip.gd" id="13_zip"]
 [ext_resource type="Script" path="res://entities/player/states/zip_state.gd" id="14_zipstate"]
 [ext_resource type="Script" path="res://entities/player/states/wall_cling_state.gd" id="15_cling"]
-
 [ext_resource type="Script" path="res://ui/hud/corner_arrow.gd" id="16_arrow"]
+[ext_resource type="Script" path="res://core/hook/hook_enemy_pull.gd" id="17_pull"]
+[ext_resource type="Script" path="res://entities/player/states/hook_dash_state.gd" id="18_dash"]
+[ext_resource type="Script" path="res://entities/player/states/enemy_latch_state.gd" id="19_latch"]
+[ext_resource type="Script" path="res://entities/player/states/return_flip_state.gd" id="20_flip"]
+[ext_resource type="Script" path="res://core/combat/melee_attack.gd" id="21_melee"]
+[ext_resource type="Script" path="res://core/combat/hit_box.gd" id="22_hitbox"]
+[ext_resource type="Script" path="res://core/combat/hurt_box.gd" id="23_hurtbox"]
+[ext_resource type="Script" path="res://entities/player/character_visual.gd" id="24_visual"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 10.0
 height = 36.0
 
-[node name="Lizy" type="CharacterBody2D" node_paths=PackedStringArray("hook", "state_machine", "health", "visual")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(30, 28)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+radius = 9.0
+height = 34.0
+
+[node name="Lizy" type="CharacterBody2D" node_paths=PackedStringArray("hook", "state_machine", "health", "visual", "melee", "hurtbox")]
 collision_layer = 2
 collision_mask = 1
 floor_snap_length = 4.0
@@ -32,11 +46,16 @@ hook = NodePath("Hook")
 state_machine = NodePath("StateMachine")
 health = NodePath("Health")
 visual = NodePath("Visual")
+melee = NodePath("Ataque")
+hurtbox = NodePath("HurtBox")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_body")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." node_paths=PackedStringArray("player", "body")]
+script = ExtResource("24_visual")
+player = NodePath("..")
+body = NodePath("Cuerpo")
 
 [node name="Cuerpo" type="Polygon2D" parent="Visual"]
 color = Color(0.95, 0.95, 1, 1)
@@ -46,12 +65,13 @@ polygon = PackedVector2Array(-10, -18, 10, -18, 10, 18, -10, 18)
 color = Color(0.1, 0.1, 0.15, 1)
 polygon = PackedVector2Array(3, -12, 7, -12, 7, -8, 3, -8)
 
-[node name="Hook" type="Node2D" parent="." node_paths=PackedStringArray("aim", "rope", "zip", "rope_line")]
+[node name="Hook" type="Node2D" parent="." node_paths=PackedStringArray("aim", "rope", "zip", "enemy_pull", "rope_line")]
 position = Vector2(0, -12)
 script = ExtResource("3_hook")
 aim = NodePath("Aim")
 rope = NodePath("RopeClimb")
 zip = NodePath("Zip")
+enemy_pull = NodePath("EnemyPull")
 rope_line = NodePath("Cuerda")
 
 [node name="Aim" type="Node2D" parent="Hook"]
@@ -63,9 +83,39 @@ script = ExtResource("12_ropeclimb")
 [node name="Zip" type="Node" parent="Hook"]
 script = ExtResource("13_zip")
 
+[node name="EnemyPull" type="Node" parent="Hook"]
+script = ExtResource("17_pull")
+
 [node name="Cuerda" type="Line2D" parent="Hook"]
 width = 2.0
 default_color = Color(0.85, 0.7, 0.45, 1)
+
+[node name="Ataque" type="Node2D" parent="." node_paths=PackedStringArray("hitbox")]
+script = ExtResource("21_melee")
+hitbox = NodePath("Golpe")
+
+[node name="Golpe" type="Area2D" parent="Ataque"]
+position = Vector2(22, -2)
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("22_hitbox")
+damage = 1
+knockback = 140.0
+source_name = &"ataque"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ataque/Golpe"]
+shape = SubResource("RectangleShape2D_attack")
+
+[node name="HurtBox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("23_hurtbox")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
+shape = SubResource("CapsuleShape2D_hurt")
 
 [node name="CornerArrow" type="Node2D" parent="." node_paths=PackedStringArray("lizy")]
 script = ExtResource("16_arrow")
@@ -93,6 +143,15 @@ script = ExtResource("14_zipstate")
 
 [node name="WallCling" type="Node" parent="StateMachine"]
 script = ExtResource("15_cling")
+
+[node name="HookDash" type="Node" parent="StateMachine"]
+script = ExtResource("18_dash")
+
+[node name="EnemyLatch" type="Node" parent="StateMachine"]
+script = ExtResource("19_latch")
+
+[node name="ReturnFlip" type="Node" parent="StateMachine"]
+script = ExtResource("20_flip")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("8_health")

@@ -24,18 +24,18 @@ func enter(_previous: StringName, data: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
-	lizy.update_facing()
-	var hook: HookController = lizy.hook
+	player.update_facing()
+	var hook: HookController = player.hook
 
-	if Input.is_action_just_pressed(&"jump"):
+	if player.just_pressed(&"jump"):
 		hook.detach()
-		lizy.velocity = Vector2(lizy.input_x * release_push_x, release_jump_velocity)
+		player.velocity = Vector2(player.input_x * release_push_x, release_jump_velocity)
 		transition_to(&"Air")
 		return
 
-	if absf(lizy.input_y) > 0.5:
+	if absf(player.input_y) > 0.5:
 		_auto_dir = 0.0  # El jugador toma el control.
-	var climb_input: float = _auto_dir if _auto_dir != 0.0 else lizy.input_y
+	var climb_input: float = _auto_dir if _auto_dir != 0.0 else player.input_y
 
 	if not hook.rope.climb(climb_input, delta):
 		hook.detach()  # El agarre se apagó o se rompió.
@@ -46,23 +46,23 @@ func physics_update(delta: float) -> void:
 		return
 
 	# Desde la cuerda se apunta hacia arriba por defecto (siguiente gancho o pared).
-	lizy.update_hook_aim(minf(lizy.input_y, -0.5))
-	if Input.is_action_just_pressed(&"hook") and lizy.try_fire_hook():
+	player.update_hook_aim(minf(player.input_y, -0.5))
+	if player.just_pressed(&"hook") and player.try_fire_hook():
 		return
 
 	var to_target: Vector2 = hook.rope.hang_target_position() - hook.global_position
-	lizy.velocity = (to_target / delta).limit_length(hang_follow_max_speed)
-	lizy.move()
+	player.velocity = (to_target / delta).limit_length(hang_follow_max_speed)
+	player.move()
 	hook.rope.sync_to(hook.global_position)
 
-	if _auto_dir > 0.0 and lizy.is_on_floor():
+	if _auto_dir > 0.0 and player.is_on_floor():
 		hook.detach()  # Rapel terminado.
 		transition_to(&"Ground")
 
 
 ## Trepa al borde si está arriba del todo y se mantiene arriba (y cabe).
 func _try_mantle(delta: float, climb_input: float) -> bool:
-	var rope: HookRopeClimb = lizy.hook.rope
+	var rope: HookRopeClimb = player.hook.rope
 	if not (rope.is_at_top() and climb_input < -0.5):
 		_mantle_hold = 0.0
 		return false
@@ -70,15 +70,15 @@ func _try_mantle(delta: float, climb_input: float) -> bool:
 	if _mantle_hold < mantle_hold_time:
 		return false
 	var target: Vector2 = rope.anchor.mantle_position()
-	if lizy.test_move(Transform2D(0.0, target), Vector2(0.0, -1.0)):
+	if player.test_move(Transform2D(0.0, target), Vector2(0.0, -1.0)):
 		return false  # No cabe arriba (techo u obstáculo).
-	lizy.hook.detach()
-	lizy.global_position = target
-	lizy.velocity = Vector2.ZERO
-	lizy.reset_fall()
+	player.hook.detach()
+	player.global_position = target
+	player.velocity = Vector2.ZERO
+	player.reset_fall()
 	transition_to(&"Air")  # Aterriza enseguida en el borde.
 	return true
 
 
 func exit() -> void:
-	lizy.hook.clear_aim()
+	player.hook.clear_aim()

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://entities/player/lizy.tscn" id="1_base"]
+
+[node name="Net" instance=ExtResource("1_base")]
+character = 1
+player_index = 2
+
+[node name="Cuerpo" parent="Visual" index="0"]
+color = Color(0.45, 0.75, 1, 1)
+
+[node name="Camera2D" parent="." index="6"]
+enabled = false
