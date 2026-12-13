@@ -59,3 +59,11 @@ func reset() -> void:
 	current_health = max_health
 	_invulnerable_left = 0.0
 	health_changed.emit(current_health, max_health)
+
+
+## Muerte inmediata, ignora la invulnerabilidad (fosos sin fondo, KillZone).
+func kill(source: StringName = &"kill") -> void:
+	if is_dead():
+		return
+	_invulnerable_left = 0.0
+	damage(current_health, source)
