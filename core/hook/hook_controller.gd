@@ -1,7 +1,7 @@
 class_name HookController
 extends Node2D
-## El gancho de Lizy. Une el apuntado (HookAim), la cuerda de esquina
-## (HookRopeClimb) y el impulso a paredes (HookZip). Va como hijo de Lizy,
+## El gancho de Lizy/Net. Une el apuntado (HookAim), la cuerda de esquina
+## (HookRopeClimb), el impulso a paredes (HookZip) y a enemigos (HookEnemyPull). Va como hijo del jugador,
 ## en el punto desde donde sale la cuerda. Avisa todo con señales.
 
 signal hook_fired(target: HookTarget)
@@ -15,6 +15,8 @@ signal rope_length_changed(length: float)
 @export var aim: HookAim
 @export var rope: HookRopeClimb
 @export var zip: HookZip
+## Impulso hacia enemigos + duración de la parálisis.
+@export var enemy_pull: HookEnemyPull
 ## Opcional, para dibujar la cuerda.
 @export var rope_line: Line2D
 
@@ -23,7 +25,8 @@ var active_target: HookTarget = null
 
 
 func _ready() -> void:
-	assert(aim != null and rope != null and zip != null, "HookController: asigna aim, rope y zip.")
+	assert(aim != null and rope != null and zip != null and enemy_pull != null,
+			"HookController: asigna aim, rope, zip y enemy_pull.")
 	rope.rope_length_changed.connect(rope_length_changed.emit)
 	if rope_line:
 		rope_line.visible = false
@@ -39,9 +42,10 @@ func is_attached() -> bool:
 
 
 ## Actualiza la mira. aim_dir en coordenadas globales.
-func update_aim(aim_dir: Vector2) -> void:
+## cursor: posición del mouse en el mundo (Vector2.INF = sin mouse).
+func update_aim(aim_dir: Vector2, cursor: Vector2 = Vector2.INF) -> void:
 	var exclude: CornerAnchor = rope.anchor if rope.is_attached() else null
-	var target: HookTarget = aim.find_target(global_position, aim_dir, exclude, _body_rid())
+	var target: HookTarget = aim.find_target(global_position, aim_dir, exclude, _body_rid(), cursor)
 	var changed: bool = not _same_target(target, aim.preview)
 	aim.set_preview(target)
 	if changed:
@@ -106,4 +110,6 @@ func _same_target(a: HookTarget, b: HookTarget) -> bool:
 		return false
 	if a.kind == HookTarget.Kind.CORNER:
 		return a.anchor == b.anchor
+	if a.kind == HookTarget.Kind.ENEMY:
+		return a.enemy == b.enemy
 	return a.position.distance_to(b.position) < 6.0

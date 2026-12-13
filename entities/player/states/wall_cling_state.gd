@@ -18,26 +18,26 @@ func enter(_previous: StringName, data: Dictionary) -> void:
 	_normal = data.get("normal", Vector2.ZERO)
 	_time_left = cling_time
 	_hook_buffered = data.get("hook_buffered", false)
-	lizy.velocity = Vector2.ZERO
-	lizy.reset_fall()
+	player.velocity = Vector2.ZERO
+	player.reset_fall()
 
 
 func physics_update(delta: float) -> void:
-	var hook: HookController = lizy.hook
+	var hook: HookController = player.hook
 	_time_left -= delta
 
-	lizy.update_hook_aim()
-	var wants_hook: bool = _hook_buffered or Input.is_action_just_pressed(&"hook")
+	player.update_hook_aim()
+	var wants_hook: bool = _hook_buffered or player.just_pressed(&"hook")
 	_hook_buffered = false
-	if wants_hook and lizy.try_fire_hook():
+	if wants_hook and player.try_fire_hook():
 		return
 
-	if Input.is_action_just_pressed(&"jump"):
+	if player.just_pressed(&"jump"):
 		hook.detach()
-		var push_dir: float = signf(_normal.x) if absf(_normal.x) > 0.5 else lizy.input_x
+		var push_dir: float = signf(_normal.x) if absf(_normal.x) > 0.5 else player.input_x
 		var jump_y: float = wall_jump_velocity if _normal.y < 0.5 else 0.0  # en techo solo se suelta
-		lizy.velocity = Vector2(push_dir * wall_jump_push, jump_y)
-		lizy.set_facing(int(signf(push_dir)))
+		player.velocity = Vector2(push_dir * wall_jump_push, jump_y)
+		player.set_facing(int(signf(push_dir)))
 		transition_to(&"Air")
 		return
 
@@ -47,4 +47,4 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
-	lizy.hook.clear_aim()
+	player.hook.clear_aim()

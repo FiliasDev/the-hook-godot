@@ -1,0 +1,242 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/shared/solid_block.tscn" id="block"]
+[ext_resource type="PackedScene" path="res://levels/shared/corner_anchor.tscn" id="anchor"]
+[ext_resource type="PackedScene" path="res://entities/player/lizy.tscn" id="lizy"]
+[ext_resource type="PackedScene" path="res://entities/player/net.tscn" id="net"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ligeros/robot_patrulla.tscn" id="e_pat"]
+[ext_resource type="PackedScene" path="res://entities/enemies/medianos/robot_blindado.tscn" id="e_bli"]
+[ext_resource type="PackedScene" path="res://entities/enemies/diminutos/dron_vigia.tscn" id="e_dron"]
+[ext_resource type="PackedScene" path="res://levels/shared/kill_zone.tscn" id="kill"]
+[ext_resource type="Script" path="res://core/components/respawner.gd" id="respawner"]
+[ext_resource type="Script" path="res://core/camera/shared_camera.gd" id="camera"]
+[ext_resource type="Script" path="res://core/coop/coop_manager.gd" id="coop"]
+[ext_resource type="Script" path="res://ui/hud/coop_hud.gd" id="hud"]
+
+[node name="SandboxCombateCoop" type="Node2D"]
+
+[node name="Nivel" type="Node2D" parent="."]
+
+[node name="Bloques" type="Node2D" parent="Nivel"]
+
+[node name="SueloInicio" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(-400, 0)
+size = Vector2(1300, 480)
+
+[node name="MuroIzquierdo" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(-464, -800)
+size = Vector2(64, 1280)
+
+[node name="PlataformaBaja" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(100, -110)
+size = Vector2(160, 24)
+
+[node name="PlataformaMedia" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(330, -220)
+size = Vector2(150, 24)
+
+[node name="MuroMetal1" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(700, -260)
+size = Vector2(40, 260)
+color = Color(0.4, 0.45, 0.5, 1)
+is_metal = true
+
+[node name="FondoFoso1" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(900, 420)
+size = Vector2(250, 60)
+
+[node name="SueloCentro" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(1150, 0)
+size = Vector2(900, 480)
+
+[node name="PlataformaAlta" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(1250, -200)
+size = Vector2(150, 24)
+
+[node name="MuroAlto" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(1500, -420)
+size = Vector2(80, 420)
+
+[node name="TechoMetal" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(1650, -340)
+size = Vector2(300, 24)
+color = Color(0.4, 0.45, 0.5, 1)
+is_metal = true
+
+[node name="FondoFoso2" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2050, 420)
+size = Vector2(350, 60)
+
+[node name="IslaFoso2" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2160, -60)
+size = Vector2(130, 24)
+
+[node name="SueloFinal" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2400, 0)
+size = Vector2(900, 480)
+
+[node name="Escalon1" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2550, -120)
+size = Vector2(140, 24)
+
+[node name="Escalon2" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2750, -240)
+size = Vector2(140, 24)
+
+[node name="Escalon3" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2950, -360)
+size = Vector2(220, 24)
+
+[node name="BloqueMetal" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(2640, -60)
+size = Vector2(40, 60)
+color = Color(0.4, 0.45, 0.5, 1)
+is_metal = true
+
+[node name="MuroDerecho" parent="Nivel/Bloques" instance=ExtResource("block")]
+position = Vector2(3300, -800)
+size = Vector2(64, 1280)
+
+[node name="Esquinas" type="Node2D" parent="Nivel"]
+
+[node name="EsquinaFoso1Izq" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(900, 0)
+wall_side = 1
+
+[node name="EsquinaFoso1Der" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(1150, 0)
+
+[node name="EsquinaMuroAltoIzq" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(1500, -420)
+kind = 1
+
+[node name="EsquinaMuroAltoDer" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(1580, -420)
+kind = 1
+wall_side = 1
+
+[node name="EsquinaPlataformaAlta" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(1250, -200)
+kind = 2
+
+[node name="EsquinaFoso2Izq" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(2050, 0)
+wall_side = 1
+
+[node name="EsquinaFoso2Der" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(2400, 0)
+
+[node name="EsquinaEscalon3" parent="Nivel/Esquinas" instance=ExtResource("anchor")]
+position = Vector2(2950, -360)
+kind = 1
+
+[node name="Vacio" parent="Nivel" instance=ExtResource("kill")]
+position = Vector2(-700, 900)
+size = Vector2(4300, 120)
+
+[node name="Ayudas" type="Node2D" parent="Nivel"]
+
+[node name="AyudaInicio" type="Label" parent="Nivel/Ayudas"]
+offset_left = -380.0
+offset_top = -160.0
+offset_right = -40.0
+offset_bottom = -110.0
+theme_override_font_sizes/font_size = 9
+text = "Mapa de combate coop
+Gancho a un enemigo = te lanzas y queda PARALIZADO 2 s.
+Ataca (K / clic der / Y) sin parar. Salto o gancho: soltarse con voltereta."
+
+[node name="AyudaMetal" type="Label" parent="Nivel/Ayudas"]
+offset_left = 660.0
+offset_top = -300.0
+offset_right = 1000.0
+offset_bottom = -250.0
+theme_override_font_sizes/font_size = 9
+text = "Metal: el gancho no se clava"
+
+[node name="AyudaFoso" type="Label" parent="Nivel/Ayudas"]
+offset_left = 930.0
+offset_top = 60.0
+offset_right = 1270.0
+offset_bottom = 110.0
+theme_override_font_sizes/font_size = 9
+text = "Foso: baja en rapel o salta.
+Abajo hay un robot."
+
+[node name="AyudaBlindado" type="Label" parent="Nivel/Ayudas"]
+offset_left = 1230.0
+offset_top = -120.0
+offset_right = 1570.0
+offset_bottom = -70.0
+theme_override_font_sizes/font_size = 9
+text = "Blindado (placa gris): rompe la
+parálisis con una sacudida. ¡Ojo con el '!'"
+
+[node name="AyudaFinal" type="Label" parent="Nivel/Ayudas"]
+offset_left = 2440.0
+offset_top = -200.0
+offset_right = 2780.0
+offset_bottom = -150.0
+theme_override_font_sizes/font_size = 9
+text = "Escalones + dron arriba"
+
+[node name="Enemigos" type="Node2D" parent="."]
+
+[node name="Patrulla1" parent="Enemigos" instance=ExtResource("e_pat")]
+position = Vector2(520, -13)
+
+[node name="Patrulla2" parent="Enemigos" instance=ExtResource("e_pat")]
+position = Vector2(1025, 407)
+
+[node name="Patrulla3" parent="Enemigos" instance=ExtResource("e_pat")]
+position = Vector2(2225, -73)
+
+[node name="Blindado1" parent="Enemigos" instance=ExtResource("e_bli")]
+position = Vector2(1320, -18)
+
+[node name="Blindado2" parent="Enemigos" instance=ExtResource("e_bli")]
+position = Vector2(1850, -18)
+
+[node name="Blindado3" parent="Enemigos" instance=ExtResource("e_bli")]
+position = Vector2(3060, -378)
+
+[node name="Dron1" parent="Enemigos" instance=ExtResource("e_dron")]
+position = Vector2(300, -320)
+
+[node name="Dron2" parent="Enemigos" instance=ExtResource("e_dron")]
+position = Vector2(1780, -230)
+
+[node name="Dron3" parent="Enemigos" instance=ExtResource("e_dron")]
+position = Vector2(2700, -330)
+
+[node name="Jugadores" type="Node2D" parent="."]
+
+[node name="Lizy" parent="Jugadores" instance=ExtResource("lizy")]
+position = Vector2(-300, -20)
+
+[node name="Net" parent="Jugadores" instance=ExtResource("net")]
+position = Vector2(-340, -20)
+
+[node name="RespawnLizy" type="Node" parent="Jugadores" node_paths=PackedStringArray("health", "body")]
+script = ExtResource("respawner")
+health = NodePath("../Lizy/Health")
+body = NodePath("../Lizy")
+
+[node name="RespawnNet" type="Node" parent="Jugadores" node_paths=PackedStringArray("health", "body")]
+script = ExtResource("respawner")
+health = NodePath("../Net/Health")
+body = NodePath("../Net")
+
+[node name="CamaraCompartida" type="Camera2D" parent="." node_paths=PackedStringArray("targets")]
+position = Vector2(-300, -60)
+script = ExtResource("camera")
+targets = [NodePath("../Jugadores/Lizy"), NodePath("../Jugadores/Net")]
+
+[node name="Coop" type="Node" parent="." node_paths=PackedStringArray("player_one", "player_two")]
+script = ExtResource("coop")
+player_one = NodePath("../Jugadores/Lizy")
+player_two = NodePath("../Jugadores/Net")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("players")]
+script = ExtResource("hud")
+players = [NodePath("../Jugadores/Lizy"), NodePath("../Jugadores/Net")]

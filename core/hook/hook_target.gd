@@ -2,8 +2,9 @@ class_name HookTarget
 extends RefCounted
 ## A dónde apunta o está enganchado el gancho.
 ## CORNER = gancho de esquina (cuerda controlada). SURFACE = cualquier pared (impulso).
+## ENEMY = enemigo (impulso hacia él + parálisis).
 
-enum Kind { CORNER, SURFACE }
+enum Kind { CORNER, SURFACE, ENEMY }
 
 var kind: Kind = Kind.SURFACE
 var position: Vector2 = Vector2.ZERO
@@ -11,6 +12,8 @@ var position: Vector2 = Vector2.ZERO
 var normal: Vector2 = Vector2.ZERO
 ## Solo en CORNER.
 var anchor: CornerAnchor = null
+## Solo en ENEMY.
+var enemy: StunnableBody = null
 
 
 static func corner(point: CornerAnchor) -> HookTarget:
@@ -29,6 +32,18 @@ static func surface(hit_position: Vector2, hit_normal: Vector2) -> HookTarget:
 	return t
 
 
-## Posición actual (un agarre podría moverse).
+static func enemy_target(body: StunnableBody) -> HookTarget:
+	var t: HookTarget = HookTarget.new()
+	t.kind = Kind.ENEMY
+	t.enemy = body
+	t.position = body.hook_point()
+	return t
+
+
+## Posición actual (un agarre o un enemigo pueden moverse).
 func current_position() -> Vector2:
-	return anchor.anchor_position() if kind == Kind.CORNER and is_instance_valid(anchor) else position
+	if kind == Kind.CORNER and is_instance_valid(anchor):
+		return anchor.anchor_position()
+	if kind == Kind.ENEMY and is_instance_valid(enemy):
+		return enemy.hook_point()
+	return position
